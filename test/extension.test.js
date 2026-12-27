@@ -166,3 +166,14 @@ test('nothing in the extension makes a network request', () => {
   const css = fs.readFileSync(path.join(EXT, 'popup.html'), 'utf8');
   assert.doesNotMatch(css, /@import|https?:\/\//, 'the popup must not pull in a remote resource');
 });
+
+test('image submit controls require human review rather than decorative guesses in both classifiers', () => {
+  const img = { isImageInput: true, src: 'spacer.gif', width: '1', height: '1', alt: null, hasAlt: false, role: '', ariaHidden: false };
+  for (const attrs of [img, {...img, hasAlt: true, alt: ''}, {...img, role: 'presentation'}, {...img, ariaHidden: true}]) {
+    assert.equal(srcClassifyImage(attrs).status, 'needs-human');
+    assert.deepEqual(plain(C.classifyImage(attrs)), srcClassifyImage(attrs));
+  }
+  const named = {...img, hasAlt: true, alt: 'Submit form'};
+  assert.equal(srcClassifyImage(named).status, 'described');
+  assert.deepEqual(plain(C.classifyImage(named)), srcClassifyImage(named));
+});

@@ -31,13 +31,17 @@ function looksLikeSpacer({ width, height, src }) {
  * out of the parsed tree and the browser extension calls it with values pulled off a live
  * DOM node, so both paths reach the same verdict from the same rules.
  * @param {{src: string, alt: string|null, hasAlt: boolean, role: string, ariaHidden: boolean,
- *          width: string|number|null, height: string|number|null}} img
+ *          isImageInput?: boolean, width: string|number|null, height: string|number|null}} img
  */
 export function classifyImage(img) {
   const src = img.src || '';
   const role = String(img.role || '').toLowerCase();
   const hasAlt = Boolean(img.hasAlt);
   const alt = hasAlt ? String(img.alt) : null;
+  // An image submit control has an action to describe, regardless of its pixels.
+  if (img.isImageInput && (!hasAlt || alt.trim() === '' || role === 'presentation' || role === 'none' || img.ariaHidden)) {
+    return { status: 'needs-human', reason: 'image submit control needs a meaningful action description and must not be marked decorative' };
+  }
   if (role === 'presentation' || role === 'none' || img.ariaHidden || (hasAlt && alt.trim() === '')) {
     return { status: 'declared-decorative', reason: 'author marked it decorative' };
   }
@@ -70,6 +74,7 @@ export function auditImages(root) {
   const images = findAll(root, (n) => n.type === 'element' && (n.tag === 'img' || (n.tag === 'input' && (n.attrs.type || '').toLowerCase() === 'image')));
   const findings = images.map((img, index) => {
     const verdict = classifyImage({
+      isImageInput: img.tag === 'input',
       src: img.attrs.src || '',
       alt: Object.prototype.hasOwnProperty.call(img.attrs, 'alt') ? String(img.attrs.alt) : null,
       hasAlt: Object.prototype.hasOwnProperty.call(img.attrs, 'alt'),

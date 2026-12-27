@@ -138,6 +138,10 @@
     const role = String(img.role || '').toLowerCase();
     const hasAlt = Boolean(img.hasAlt);
     const alt = hasAlt ? String(img.alt) : null;
+    // An image submit control has an action to describe, regardless of its pixels.
+    if (img.isImageInput && (!hasAlt || alt.trim() === '' || role === 'presentation' || role === 'none' || img.ariaHidden)) {
+      return { status: 'needs-human', reason: 'image submit control needs a meaningful action description and must not be marked decorative' };
+    }
     if (role === 'presentation' || role === 'none' || img.ariaHidden || (hasAlt && alt.trim() === '')) {
       return { status: 'declared-decorative', reason: 'author marked it decorative' };
     }

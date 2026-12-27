@@ -97,3 +97,8 @@ test('auditImages counts a document and never counts a guess as resolved', () =>
   assert.equal(a.resolved, 3);
   assert.equal(a.resolved + a.needsHuman, a.total, 'every image lands in exactly one bucket');
 });
+
+test('image submit controls cannot be classified as decorative', () => {
+  const a = auditImages(parseHTML('<input type="image" src="submit.png" alt=""><input type="image" src="spacer.gif" width="1" height="1"><input type="image" src="submit2.png" alt="Submit form"><img src="spacer.gif" width="1" height="1">'));
+  assert.deepEqual(a.findings.map(f => f.status), ['needs-human', 'needs-human', 'described', 'auto-decorative']);
+});

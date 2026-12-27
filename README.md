@@ -122,6 +122,9 @@ informative one. The attribute alone cannot tell the two apart, so it is read as
 declaration and never counted as a described image. A checker that flags every empty alt buries
 its real findings under one false positive per divider rule on the page; a checker that accepts
 any alt at all passes `alt="image"`.
+Image submit controls are an exception: their operation needs a meaningful description, so
+missing or empty alt and decorative declarations require human review, not auto-remediation.
+This is an alt-text audit, not a complete accessible-name check.
 
 ## What this tool cannot check
 
@@ -189,13 +192,16 @@ passing check are indistinguishable in a log a week later.
 
 ## Status
 
+2026-12-27: image submit controls now require human review instead of being marked
+decorative. The CLI and extension classifier regression suite passed all 152 Node tests.
+
 2026-11-19: the layout-anchor and nested-table fixes passed all 150 Node tests.
 A hosted Chrome check confirmed that the fragment link focuses its target,
 the keyboard order remains intact, and the nested data row appears once in
 Chrome's accessibility tree. This was not a manual screen-reader test.
 
 ```text
-  ok   150 tests ran, above the floor of 120
+  ok   152 tests ran, above the floor of 120
 ```
 
 The following is the historical 2026-08-06 verification record, not a new run:

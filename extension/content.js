@@ -96,6 +96,7 @@
     const out = [];
     for (const img of doc.querySelectorAll('img, input[type=image]')) {
       const verdict = C.classifyImage({
+        isImageInput: img.tagName.toLowerCase() === 'input',
         src: img.getAttribute('src') || '',
         alt: img.getAttribute('alt'),
         hasAlt: img.hasAttribute('alt'),
